@@ -16,11 +16,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
+      - name: Ekstrak zip proyek
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o -q "$z" -d extracted; done
+          true
       - name: Cari proyek dan build
         run: |
           echo "Isi repo:"; ls -la
           F=$(find . -name settings.gradle.kts -not -path "./.git/*" | head -1)
           if [ -z "$F" ]; then echo "settings.gradle.kts TIDAK ditemukan"; exit 1; fi
+          echo "Proyek ada di: $F"
           cd "$(dirname "$F")"
           gradle assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
